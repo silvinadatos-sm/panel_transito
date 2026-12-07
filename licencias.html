@@ -153,6 +153,7 @@ footer .meta{max-width:760px}
   .grid,.grid3{grid-template-columns:1fr}
 }
 </style>
+<style>#view-interjurisdiccionales > .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}</style>
 </head>
 <body>
 <div class="wrap">
@@ -1170,10 +1171,8 @@ const ijButton=document.createElement('button');ijButton.id='tab-interjurisdicci
 const ijView=document.createElement('section');ijView.id='view-interjurisdiccionales';ijView.setAttribute('role','tabpanel');ijView.setAttribute('aria-labelledby','tab-interjurisdiccionales');ijView.innerHTML='<div class="kpis"></div><div class="section-charts"></div>';views.interjurisdiccionales=ijView;body.append(ijView);
 newKpi('interjurisdiccionales','ijTotal','Licencias interjurisdiccionales','trámites únicos con dato en la columna M');
 newKpi('interjurisdiccionales','ijShare','Porcentaje del total','sobre el período y los demás filtros');
-newKpi('interjurisdiccionales','ijUnmarked','Sin dato interjurisdiccional','vacío o guion en la columna M');
 visualCard('interjurisdiccionales','chartIjMonthly','Evolución mensual de interjurisdiccionales','Cantidad de trámites por mes de autorización, según el período y los filtros seleccionados.',300);
 visualCard('interjurisdiccionales','chartIjType','Interjurisdiccionales por tipo de trámite','Original, renovación, ampliación, duplicado y reemplazo.',300);
-const ijMethod=document.createElement('p');ijMethod.className='method-note';ijMethod.id='ijMethod';ijMethod.style.gridColumn='1/-1';ijView.lastElementChild.append(ijMethod);
 const summaryIj=document.createElement('div');summaryIj.className='kpi';summaryIj.id='summaryIjCard';summaryIj.innerHTML='<div class="k-lbl">Licencias interjurisdiccionales</div><div class="k-val num" id="summaryIjTotal">—</div><div class="k-sub" id="summaryIjSub">Según filtros activos</div>';views.resumen.firstElementChild.after(summaryIj);summaryIj.style.marginBottom='16px';
 const clearBeforeInterjuris=$('clearBtn').onclick;
 $('clearBtn').onclick=()=>{filters.interjuris='todos';clearBeforeInterjuris();filters.interjuris='todos';render();};
@@ -1183,10 +1182,9 @@ render=function(){
  if(filters.interjuris==='si')$('filterContext').textContent+=' · Solo interjurisdiccionales';
  if(filters.interjuris==='no')$('filterContext').textContent+=' · Sin dato interjurisdiccional';
  const data=datosFiltrados(),baseline=interjurisBaseline(),marked=baseline.filter(d=>d.interjurisdiccional===true),shown=data.filter(d=>d.interjurisdiccional===true);
- $('ijMethod').textContent=interjurisSourceAvailable?'Criterio informado: columna M (NOMBRE PRESTADOR PRACTICO) con un dato completado. Los campos vacíos y los guiones se consideran sin dato. El porcentaje usa el mismo período y los demás filtros, sin restringir por el filtro de interjurisdiccionales. Cada número de trámite se cuenta una sola vez.':'La fuente no contiene la columna NOMBRE PRESTADOR PRACTICO. Este indicador no está disponible; no se interpreta como cero.';
- if(!interjurisSourceAvailable){for(const id of ['ijTotal','ijShare','ijUnmarked','summaryIjTotal'])$(id).textContent='—';$('summaryIjSub').textContent='Columna M no disponible en la fuente';$('ijTotalSub').textContent='Columna M no disponible en la fuente';for(const id of ['chartIjMonthly','chartIjType'])$(id).closest('.card').hidden=true;return;}
+ if(!interjurisSourceAvailable){for(const id of ['ijTotal','ijShare','summaryIjTotal'])$(id).textContent='—';$('summaryIjSub').textContent='Columna M no disponible en la fuente';$('ijTotalSub').textContent='Columna M no disponible en la fuente';for(const id of ['chartIjMonthly','chartIjType'])$(id).closest('.card').hidden=true;return;}
  $('summaryIjTotal').textContent=fmtInt(shown.length);$('summaryIjSub').textContent=(data.length?fmtPct(shown.length/data.length*100):'—')+' de la selección · dato completado en M';
- $('ijTotal').textContent=fmtInt(marked.length);$('ijShare').textContent=baseline.length?fmtPct(marked.length/baseline.length*100):'—';$('ijShareSub').textContent=fmtInt(marked.length)+' / '+fmtInt(baseline.length)+' trámites del período y los demás filtros';$('ijUnmarked').textContent=fmtInt(baseline.filter(d=>d.interjurisdiccional===false).length);
+ $('ijTotal').textContent=fmtInt(marked.length);$('ijShare').textContent=baseline.length?fmtPct(marked.length/baseline.length*100):'—';$('ijShareSub').textContent=fmtInt(marked.length)+' / '+fmtInt(baseline.length)+' trámites del período y los demás filtros';
  if(activeTab!=='interjurisdiccionales'||!data.length)return;
  for(const id of ['chartIjMonthly','chartIjType'])$(id).closest('.card').hidden=false;
  const keys=[...new Set(baseline.map(d=>d.mesAnio))].sort(),months=new Map(keys.map(k=>[k,0]));for(const d of shown)months.set(d.mesAnio,months.get(d.mesAnio)+1);
